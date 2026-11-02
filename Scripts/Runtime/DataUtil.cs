@@ -1202,6 +1202,7 @@ namespace Core
         protected void Save()
         {
             EditorUtility.SetDirty(this);
+
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }
