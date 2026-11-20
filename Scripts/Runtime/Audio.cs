@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 
 using UnityEngine;
 using UnityEngine.Networking;
@@ -7,16 +8,27 @@ namespace Core
 {
     public static class Audio
     {
-        public static async void LoadAndPlay(Clip clip, Vector3 position, float globalVolume = 1f)
+        public static async Task<AudioClip> LoadClip(string url)
         {
-            using (var request = UnityWebRequestMultimedia.GetAudioClip(clip.Path, AudioType.MPEG))
+            using (var request = UnityWebRequestMultimedia.GetAudioClip(url, AudioType.MPEG))
             {
                 await request.SendWebRequest();
+
                 if (request.result == UnityWebRequest.Result.Success)
-                    PlayAudioAndDestroy.Play(DownloadHandlerAudioClip.GetContent(request), position, clip.Volume * globalVolume);
+                    return DownloadHandlerAudioClip.GetContent(request);
                 else
-                    Log.Error(request, $"Sound Alert:\n{clip.Path}\nwas not loaded:\n{request.error}");
+                    Log.Error(request, $"Sound Clip:\n{url}\nwas not loaded:\n{request.error}");
             }
+
+            return null;
+        }
+        public static void LoadAndPlay(Clip clip, Vector3 position, float globalVolume = 1f) =>
+            LoadAndPlay(clip.Path, position, globalVolume * clip.Volume);
+        public static async void LoadAndPlay(string url, Vector3 position, float volume = 1f)
+        {
+            var clip = await LoadClip(url);
+            if (clip)
+                PlayAudioAndDestroy.Play(clip, position, volume);
         }
     }
 
@@ -27,6 +39,7 @@ namespace Core
 
         public float Volume;
 
+        public Clip() { }
         public Clip(Clip clip)
         {
             Volume = clip.Volume;
@@ -68,6 +81,8 @@ namespace Core
         /// </summary>
         public static void Play(AudioClip clip, Vector3 position, float volume = 1f)
         {
+            Debug.Log(clip.name);
+
             var go = new GameObject("One shot audio");
             go.transform.position = position;
             var source = go.AddComponent<AudioSource>();
