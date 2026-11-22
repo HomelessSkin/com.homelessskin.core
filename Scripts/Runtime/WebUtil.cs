@@ -11,9 +11,9 @@ namespace Core
     {
         public static async Task<long> CheckFileSize(string url)
         {
-            var result = 0L;
+            var result = -1L;
 
-            using (UnityWebRequest request = UnityWebRequest.Get(url))
+            using (var request = UnityWebRequest.Get(url))
             {
                 request.SetRequestHeader("Range", "bytes=0-0");
 
@@ -25,11 +25,14 @@ namespace Core
                     if (!string.IsNullOrEmpty(range))
                     {
                         var slash = range.LastIndexOf('/');
-                        if (slash >= 0 && slash < range.Length - 1 &&
+                        if (slash >= 0 &&
+                             slash < range.Length - 1 &&
                              long.TryParse(range.Substring(slash + 1).Trim(), out long size))
-                            result += size;
+                            result = size;
                     }
                 }
+                else
+                    Log.Error(request, $"{request.error}");
             }
 
             return result;
