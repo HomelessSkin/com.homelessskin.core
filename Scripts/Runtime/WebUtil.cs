@@ -60,12 +60,10 @@ namespace Core
                 if (request.result == UnityWebRequest.Result.Success)
                     return DownloadHandlerTexture.GetContent(request);
                 else
-                {
                     Log.Error(request, request.error);
-
-                    return null;
-                }
             }
+
+            return null;
         }
         public static async Task<byte[]> LoadData(string url)
         {

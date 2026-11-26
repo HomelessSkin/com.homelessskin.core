@@ -167,25 +167,14 @@ namespace Core
 
         static async void LoadSprite(string url, int id)
         {
-            var c = 0;
-            while (c < 10000)
-            {
-                var frame = await Web.DownloadSpriteData(url);
-                if (frame != null)
-                {
-                    DataUtil.ResizeBilinear(ref frame, Data.WidthSprites, Data.HeightSprites);
+            var frame = await Web.DownloadSpriteData(url);
+            if (frame == null)
+                return;
 
-                    Draw(frame, id);
+            DataUtil.ResizeBilinear(ref frame, Data.WidthSprites, Data.HeightSprites);
 
-                    SaveActions();
-
-                    break;
-                }
-
-                c++;
-
-                await Task.Delay(300);
-            }
+            Draw(frame, id);
+            SaveActions();
         }
         static async void LoadAnimation(string url, int id)
         {
