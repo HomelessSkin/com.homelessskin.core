@@ -30,13 +30,13 @@ namespace Core
                     Flags = flags,
                 });
 
-            var buf = new PostLoadCommandBuffer();
-            buf.CommandBuffer = new EntityCommandBuffer(Allocator.Persistent);
+            //var buf = new PostLoadCommandBuffer();
+            //buf.CommandBuffer = new EntityCommandBuffer(Allocator.Persistent);
 
-            var postLoadEntity = buf.CommandBuffer.CreateEntity();
-            buf.CommandBuffer.AddComponent(postLoadEntity, offset);
+            //var postLoadEntity = buf.CommandBuffer.CreateEntity();
+            //buf.CommandBuffer.AddComponent(postLoadEntity, offset);
 
-            manager.AddComponentData(sceneEntity, buf);
+            //manager.AddComponentData(sceneEntity, buf);
 
             return sceneEntity;
         }

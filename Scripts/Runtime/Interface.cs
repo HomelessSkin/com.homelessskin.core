@@ -100,7 +100,7 @@ namespace Core
     #region STATE MACHINE
     public interface IStateMachine
     {
-        public string _Group { get; }
+        public FixedString64Bytes _Group { get; }
         public State _State { get; set; }
         public State _PrevState { get; set; }
 
@@ -119,7 +119,7 @@ namespace Core
             for (int e = 0; e < entities.Length; e++)
             {
                 var entity = entities[e];
-                var @event = manager.GetComponentObject<GameEvent>(entity);
+                var @event = manager.GetComponentData<GameEvent>(entity);
                 if (@event.Group == "All" ||
                      @event.Group == _Group ||
                     (@event.Group == "WithState" && @event.Over == _State))
@@ -127,11 +127,11 @@ namespace Core
             }
         }
 
-        public class GameEvent : IComponentData
+        public struct GameEvent : IComponentData
         {
             public IStateMachine.State Set;
             public IStateMachine.State Over;
-            public string Group;
+            public FixedString64Bytes Group;
         }
 
         public enum State : byte

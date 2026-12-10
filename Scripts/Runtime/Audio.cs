@@ -10,8 +10,11 @@ namespace Core
     {
         public static async Task<AudioClip> LoadClip(string url)
         {
-            using (var request = UnityWebRequestMultimedia.GetAudioClip(url, AudioType.MPEG))
+            using (var request = UnityWebRequestMultimedia.GetAudioClip(new Uri(url).AbsoluteUri, AudioType.MPEG))
             {
+                var handler = (DownloadHandlerAudioClip)request.downloadHandler;
+                handler.streamAudio = false;
+
                 await request.SendWebRequest();
 
                 if (request.result == UnityWebRequest.Result.Success)

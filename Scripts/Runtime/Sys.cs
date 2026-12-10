@@ -17,49 +17,6 @@ namespace Core
         /// ето сдвиг нахуй
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void Add_M<T>(T request, EntityManager manager) where T : IComponentData
-             => manager.AddComponentObject(manager.CreateEntity(), request);
-        /// <summary>
-        /// ето сдвиг нахуй
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void Add_M<T, U>(T request1, U request2, EntityManager manager)
-            where T : IComponentData
-            where U : IComponentData
-        {
-            var entity = manager.CreateEntity();
-            manager.AddComponentObject(entity, request1);
-            manager.AddComponentObject(entity, request2);
-        }
-        /// <summary>
-        /// ето сдвиг нахуй
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void Add_Complex<T, U>(T request1, U request2, EntityManager manager)
-            where T : unmanaged, IComponentData
-            where U : IComponentData
-        {
-            var entity = manager.CreateEntity();
-            manager.AddComponentData(entity, request1);
-            manager.AddComponentObject(entity, request2);
-        }
-        /// <summary>
-        /// ето сдвиг нахуй
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void Add_Complex<T, U>(U request1, T request2, EntityManager manager)
-            where T : unmanaged, IComponentData
-            where U : IComponentData
-        {
-            var entity = manager.CreateEntity();
-            manager.AddComponentObject(entity, request1);
-            manager.AddComponentData(entity, request2);
-        }
-
-        /// <summary>
-        /// ето сдвиг нахуй
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Add<T>(T request, EntityManager manager) where T : unmanaged, IComponentData
             => manager.AddComponentData(manager.CreateEntity(), request);
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -431,40 +388,6 @@ namespace Core
                 return;
 
             base.OnUpdate();
-        }
-    }
-    #endregion
-
-    #region MANAGED SINGLETON SYSTEM
-    public abstract partial class ManagedSingletonSystem<T> : BehaviourSystem
-        where T : IComponentData, new()
-    {
-        protected T Value;
-
-        protected override void OnUpdate()
-        {
-            Reload();
-            if (Value == null)
-                return;
-
-            base.OnUpdate();
-        }
-
-        void Reload()
-        {
-            var query = EntityManager.CreateEntityQuery(typeof(T));
-            switch (query.CalculateEntityCount())
-            {
-                case 0:
-                Sys.Add_M<T>(new T(), EntityManager);
-                break;
-                case 1:
-                Value = EntityManager.GetComponentObject<T>(query.GetSingletonEntity());
-                break;
-                default:
-                EntityManager.DestroyEntity(query);
-                break;
-            }
         }
     }
     #endregion
