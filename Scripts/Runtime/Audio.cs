@@ -10,11 +10,8 @@ namespace Core
     {
         public static async Task<AudioClip> LoadClip(string url)
         {
-            using (var request = UnityWebRequestMultimedia.GetAudioClip(new Uri(url).AbsoluteUri, AudioType.MPEG))
+            using (var request = UnityWebRequestMultimedia.GetAudioClip(url, AudioType.MPEG))
             {
-                var handler = (DownloadHandlerAudioClip)request.downloadHandler;
-                handler.streamAudio = false;
-
                 await request.SendWebRequest();
 
                 if (request.result == UnityWebRequest.Result.Success)
@@ -36,10 +33,9 @@ namespace Core
     }
 
     [Serializable]
-    public class Clip : ILogTarget
+    public class Clip
     {
-        [LogInfo] public string Path;
-
+        public string Path;
         public float Volume;
 
         public Clip() { }
@@ -84,8 +80,6 @@ namespace Core
         /// </summary>
         public static void Play(AudioClip clip, Vector3 position, float volume = 1f)
         {
-            Debug.Log(clip.name);
-
             var go = new GameObject("One shot audio");
             go.transform.position = position;
             var source = go.AddComponent<AudioSource>();
