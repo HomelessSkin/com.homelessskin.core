@@ -107,5 +107,13 @@ namespace Core
         public long ID;
         public int ComponentTypeId;
         public FixedBytes126 ComponentData;
+
+        public static ResetRequest Create<T>(long spawnID, T data) where T : IComponentData =>
+            new ResetRequest
+            {
+                ID = spawnID,
+                ComponentTypeId = TypeManager.GetTypeIndex<T>(),
+                ComponentData = UnsafeUtility.As<T, FixedBytes126>(ref data)
+            };
     }
 }
