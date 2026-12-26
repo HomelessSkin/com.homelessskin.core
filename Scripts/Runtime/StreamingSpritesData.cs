@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using TMPro;
 
 using Unity.Collections;
+using Unity.Scripting.LifecycleManagement;
 
 using UnityEngine;
 
@@ -28,15 +29,16 @@ namespace Core
     #endregion
 
     #region STREAMING SPRITES
-    public static class StreamingSprites
+    public static partial class StreamingSprites
     {
         public static string Asset => Data.Asset.name;
-        static StreamingSpritesData Data;
 
-        static float[] TextureMap;
+        [AutoStaticsCleanup] static StreamingSpritesData Data;
 
-        static Dictionary<int, (int, int)> HashIndex;
-        static Dictionary<int, Animation> Animations;
+        [AutoStaticsCleanup] static float[] TextureMap;
+
+        [AutoStaticsCleanup] static Dictionary<int, (int, int)> HashIndex;
+        [AutoStaticsCleanup] static Dictionary<int, Animation> Animations;
 
         public static void Prepare(StreamingSpritesData data)
         {

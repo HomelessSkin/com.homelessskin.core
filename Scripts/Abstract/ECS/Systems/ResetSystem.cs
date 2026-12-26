@@ -63,9 +63,8 @@ namespace Core
             RequireForUpdate<Spawn>();
             RequireForUpdate<ResetRequest>();
 
-            TypeID = TypeManager.GetTypeIndex<T>();
+            TypeID = TypeManager.GetTypeIndex<T>().Index;
         }
-
         protected override void OnUpdate()
         {
             var ecb = Sys.ECB(WorldUpdateAllocator);
@@ -85,9 +84,8 @@ namespace Core
                     if (spawns[e].OperationID == request.ID)
                     {
                         var data = request.ComponentData;
-                        var component = UnsafeUtility.As<FixedBytes126, T>(ref data);
-                        ecb.AddComponent(entities[e], component);
 
+                        ecb.AddComponent(entities[e], UnsafeUtility.As<FixedBytes510, T>(ref data));
                         ecb.DestroyEntity(entity);
 
                         break;
@@ -96,9 +94,6 @@ namespace Core
             }
 
             ecb.Playback(EntityManager);
-
-            entities.Dispose();
-            spawns.Dispose();
         }
     }
 
@@ -106,14 +101,15 @@ namespace Core
     {
         public long ID;
         public int ComponentTypeId;
-        public FixedBytes126 ComponentData;
+        public FixedBytes510 ComponentData;
 
+        public static void Send<T>(long spawnID, T data) where T : IComponentData => Sys.Add(Create<T>(spawnID, data), World.DefaultGameObjectInjectionWorld.EntityManager);
         public static ResetRequest Create<T>(long spawnID, T data) where T : IComponentData =>
             new ResetRequest
             {
                 ID = spawnID,
-                ComponentTypeId = TypeManager.GetTypeIndex<T>(),
-                ComponentData = UnsafeUtility.As<T, FixedBytes126>(ref data)
+                ComponentTypeId = TypeManager.GetTypeIndex<T>().Index,
+                ComponentData = UnsafeUtility.As<T, FixedBytes510>(ref data)
             };
     }
 }

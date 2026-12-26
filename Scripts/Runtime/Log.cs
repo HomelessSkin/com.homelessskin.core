@@ -4,19 +4,21 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
+using Unity.Scripting.LifecycleManagement;
+
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace Core
 {
-    public static class Log
+    public static partial class Log
     {
-        public static string InfoColor = ColorUtility.ToHtmlStringRGB(Color.white);
-        public static string WarningColor = ColorUtility.ToHtmlStringRGB(Color.yellow);
-        public static string ErrorColor = ColorUtility.ToHtmlStringRGB(Color.red);
+        [AutoStaticsCleanup] public static string InfoColor = ColorUtility.ToHtmlStringRGB(Color.white);
+        [AutoStaticsCleanup] public static string WarningColor = ColorUtility.ToHtmlStringRGB(Color.yellow);
+        [AutoStaticsCleanup] public static string ErrorColor = ColorUtility.ToHtmlStringRGB(Color.red);
 
-        static UnityEvent OnRead = new UnityEvent();
-        static Queue<Message> Q = new Queue<Message>();
+        [AutoStaticsCleanup] static UnityEvent OnRead = new UnityEvent();
+        [AutoStaticsCleanup] static Queue<Message> Q = new Queue<Message>();
 
         public static void AddReadListener(UnityAction action) => OnRead.AddListener(action);
         public static void Info(object agent, string message, float time = 1f)
