@@ -3,8 +3,6 @@ using System;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
-using Unity.Jobs;
-using Unity.Jobs.LowLevel.Unsafe;
 using Unity.Mathematics;
 using Unity.Transforms;
 
@@ -17,61 +15,47 @@ namespace Core
     [UpdateInGroup(typeof(SpawnSystemGroup), OrderFirst = true)]
     public partial struct SpawnSystem : ISystem
     {
+        NativeHashMap<long, bool> Map;
+
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<Source>();
             state.RequireForUpdate<SpawnRequest>();
+
+            Map = new NativeHashMap<long, bool>(1, Allocator.Persistent);
         }
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
             var ecb = Sys.ECB(state.WorldUpdateAllocator);
+            var prefabs = GetSingletonBuffer<Core.Source>();
 
-            var query = QueryBuilder().WithAll<SpawnRequest>().Build();
-            var entities = query.ToEntityArray(Allocator.TempJob);
-            var requests = query.ToComponentDataArray<SpawnRequest>(Allocator.TempJob);
+            Map.Clear();
+            foreach (var spawn in Query<Spawn>())
+                Map[spawn.OperationID] = true;
 
-            new SpawnJob
+            foreach (var (request, entity) in Query<SpawnRequest>().WithEntityAccess())
             {
-                Entities = entities,
-                Requests = requests,
+                if (Map.ContainsKey(request.OperationID))
+                    continue;
 
-                Prefabs = GetSingletonBuffer<Core.Source>(),
+                Map[request.OperationID] = true;
 
-                ECB = ecb.AsParallelWriter()
+                var instance = Sys.InstantiateAt(Sys.GetBufferElement(request.PrefabID, prefabs).Value,
+                       LocalTransform.FromPositionRotation(request.Position, request.Rotation), ref ecb);
+
+                ecb.AddComponent(instance, new Spawn { OperationID = request.OperationID });
+                ecb.DestroyEntity(entity);
             }
-            .Schedule(entities.Length, entities.Length / JobsUtility.JobWorkerCount, state.Dependency)
-            .Complete();
 
             ecb.Playback(state.EntityManager);
-
-            entities.Dispose();
-            requests.Dispose();
         }
-
         [BurstCompile]
-        partial struct SpawnJob : IJobParallelFor
+        public void OnDestroy(ref SystemState state)
         {
-            [ReadOnly] public NativeArray<Entity> Entities;
-            [ReadOnly] public DynamicBuffer<Source> Prefabs;
-
-            [ReadOnly] public NativeArray<SpawnRequest> Requests;
-
-            public EntityCommandBuffer.ParallelWriter ECB;
-
-            public void Execute(int index)
-            {
-                var entity = Entities[index];
-                var request = Requests[index];
-
-                var instance = Sys.InstantiateAt(Sys.GetBufferElement(request.PrefabID, Prefabs).Value,
-                       LocalTransform.FromPositionRotation(request.Position, request.Rotation),
-                       ref ECB, index);
-
-                ECB.AddComponent(index, instance, new Spawn { OperationID = request.OperationID });
-                ECB.DestroyEntity(index, entity);
-            }
+            if (Map.IsCreated)
+                Map.Dispose();
         }
     }
 
